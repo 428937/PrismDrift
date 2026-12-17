@@ -1,0 +1,81 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  color: #f4f7ff;
+  background: #070b1b;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+html, body, #app { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+#app { position: relative; isolation: isolate; }
+#game-canvas, #overlay-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#overlay-canvas { pointer-events: none; z-index: 2; }
+#interface { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.hidden { display: none !important; }
+
+.screen-panel {
+  pointer-events: auto;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(90vw, 480px);
+  transform: translate(-50%, -50%);
+  padding: 42px;
+  border: 1px solid rgba(121, 230, 255, 0.28);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(12, 20, 48, 0.94), rgba(15, 10, 38, 0.91));
+  box-shadow: 0 24px 90px rgba(0, 0, 0, 0.42), inset 0 0 36px rgba(66, 207, 232, 0.05);
+  text-align: center;
+  backdrop-filter: blur(18px);
+}
+
+.eyebrow { color: #6fffe9; font-size: 10px; letter-spacing: 0.24em; font-weight: 700; }
+h1 { margin: 16px 0 4px; font-size: clamp(42px, 8vw, 66px); line-height: 0.98; letter-spacing: -0.07em; }
+h1 span, .brand-mark span { color: #70f4e5; }
+h2 { margin: 15px 0 24px; font-size: 36px; }
+.lead { color: #b8c5e7; margin: 10px 0 28px; }
+.menu-actions { display: grid; gap: 10px; margin-top: 28px; }
+button {
+  min-height: 46px;
+  border: 1px solid rgba(132, 179, 228, 0.28);
+  border-radius: 9px;
+  background: rgba(38, 53, 92, 0.72);
+  color: #eef7ff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+button:hover { transform: translateY(-2px); border-color: #70f4e5; background: rgba(47, 91, 115, 0.9); }
+button.primary { background: linear-gradient(100deg, #1b9d9b, #5c68d8); border: 0; }
+.menu-foot { margin-top: 30px; color: #7183ae; font-size: 9px; letter-spacing: 0.12em; }
+.screen-panel label { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin: 17px 0; color: #cbd7f1; text-align: left; }
+.screen-panel select { min-width: 110px; padding: 8px; border-radius: 6px; background: #17264b; color: white; border: 1px solid #49618b; }
+.screen-panel input { accent-color: #65e8db; }
+
+.hud { position: absolute; inset: 0; pointer-events: none; padding: 28px 34px; display: flex; flex-direction: column; justify-content: space-between; transition: opacity 240ms ease; }
+.hud-top, .hud-bottom { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.brand-mark { font-size: 16px; font-weight: 700; letter-spacing: 0.13em; }
+.hud-stat { display: grid; gap: 2px; text-align: right; }
+.hud-stat small, .speed-wrap span { color: #93a7d1; font-size: 9px; letter-spacing: 0.18em; }
+.hud-stat strong { font-size: 20px; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+.hud-bottom { align-items: end; }
+.health { display: flex; gap: 7px; }
+.health i { width: 24px; height: 7px; border-radius: 5px; background: #6fffe9; box-shadow: 0 0 14px #4ce8d7; }
+.health i.lost { background: #35415f; box-shadow: none; }
+.speed-wrap { width: min(22vw, 180px); }
+.speed-track { height: 5px; margin-top: 8px; border-radius: 5px; background: rgba(146, 171, 220, 0.2); overflow: hidden; }
+.speed-track i { display: block; width: 40%; height: 100%; border-radius: inherit; transition: width 100ms linear; }
+.hud-hint { color: #8192b8; font-size: 9px; letter-spacing: 0.08em; text-align: right; }
+.final-score { font-size: 48px; font-weight: 700; color: #70f4e5; letter-spacing: 0.1em; }
+
+@media (max-width: 620px) {
+  .screen-panel { padding: 30px 24px; }
+  .hud { padding: 20px 16px; }
+  .hud-hint { max-width: 130px; line-height: 1.6; }
+  .brand-mark { font-size: 12px; }
+  .hud-stat strong { font-size: 15px; }
+}
