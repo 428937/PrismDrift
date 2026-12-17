@@ -1,4 +1,4 @@
-## PRISM DRIFT
+# PRISM DRIFT
 
 A procedural 3D endless-runner built with three.js. Pilot a custom-built ship through a neon asteroid corridor, collect shifting crystals, and survive an escalating obstacle field.
 
