@@ -14,7 +14,7 @@ export class CollisionSystem {
     this.playerSphere.set(playerCenter, 1.05);
     const events = [];
     for (const entity of entities) {
-      const object = entity.mesh ?? entity.group;
+      const object = entity.group ?? entity.mesh;
       const center = object.position.clone();
       const radius = entity.radius ?? 1;
       this.entitySphere.set(center, radius);
