@@ -8,7 +8,7 @@ export class Asteroid {
     const geometry = new THREE.IcosahedronGeometry(radius, 1);
     const positions = geometry.attributes.position;
     for (let index = 0; index < positions.count; index += 1) {
-      const factor = randomRange(0.82, 1.2, random);
+      const factor = 1 + 0.16 * Math.sin(positions.getX(index)*7 + positions.getY(index)*3 + positions.getZ(index)*5);
       positions.setXYZ(index, positions.getX(index) * factor, positions.getY(index) * factor, positions.getZ(index) * factor);
     }
     geometry.computeVertexNormals();

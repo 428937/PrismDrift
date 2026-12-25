@@ -1,6 +1,6 @@
 {
   "name": "prism-drift",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "A procedural 3D endless runner demonstrating undergraduate computer graphics techniques.",
@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "test": "node --test",
     "lint": "eslint ."
   },
   "dependencies": {

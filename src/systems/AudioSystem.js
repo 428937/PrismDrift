@@ -3,7 +3,7 @@ export class AudioSystem {
     this.context = null;
     this.master = null;
     this.oscillator = null;
-    this.enabled = true;
+    this.enabled = true; this.volume = 0.16;
   }
 
   initialize() {
@@ -12,7 +12,7 @@ export class AudioSystem {
     if (!AudioContextClass) return;
     this.context = new AudioContextClass();
     this.master = this.context.createGain();
-    this.master.gain.value = 0.16;
+    this.master.gain.value = this.volume;
     this.master.connect(this.context.destination);
     this.oscillator = this.context.createOscillator();
     const thrusterGain = this.context.createGain();
@@ -26,7 +26,7 @@ export class AudioSystem {
 
   setEnabled(enabled) {
     this.enabled = enabled;
-    if (this.master) this.master.gain.value = enabled ? 0.16 : 0;
+    if (this.master) this.master.gain.value = enabled ? this.volume : 0;
   }
 
   play(frequency, duration, type = 'sine', volume = 0.12) {
