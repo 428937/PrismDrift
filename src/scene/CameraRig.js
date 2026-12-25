@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { CONFIG } from '../utils/Config.js';
-import { lerp } from '../utils/MathUtils.js';
 
 export class CameraRig {
   constructor(camera) {
@@ -11,10 +10,10 @@ export class CameraRig {
   }
 
   update(delta, player) {
-    const desired = new THREE.Vector3(player.position.x * 0.28, 4.8 + player.position.y * 0.18, 15.5);
-    const alpha = 1 - Math.pow(1 - CONFIG.camera.follow, delta * 60);
+    const desired = new THREE.Vector3(player.position.x * 0.7, 3.4 + player.position.y * 0.78, 17.5);
+    const alpha = 1 - Math.pow(1 - CONFIG.camera.follow, delta * 60 * this.sensitivity);
     this.camera.position.lerp(desired, alpha);
-    this.target.set(player.position.x * 0.12, 0.2 + player.position.y * 0.12, -13);
+    this.target.set(player.position.x * 0.45, -1 + player.position.y * 0.45, -13);
     this.camera.lookAt(this.target);
     if (this.shake > 0) {
       this.shake = Math.max(0, this.shake - delta);

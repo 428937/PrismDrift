@@ -1,17 +1,10 @@
-const keyMap = {
-  KeyA: 'left', ArrowLeft: 'left',
-  KeyD: 'right', ArrowRight: 'right',
-  KeyW: 'up', ArrowUp: 'up',
-  KeyS: 'down', ArrowDown: 'down',
-  Space: 'boost'
-};
-
 export class InputSystem {
   constructor(onPause) {
     this.keys = new Set();
     this.onPause = onPause;
     this.enabled = true;
     this.keydown = event => {
+      if (!this.enabled && event.code !== "Escape" && event.code !== "KeyP") return;
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(event.code)) event.preventDefault();
       if ((event.code === 'KeyP' || event.code === 'Escape') && !event.repeat) this.onPause();
       if (this.enabled) this.keys.add(event.code);

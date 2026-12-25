@@ -1,4 +1,4 @@
-# PRISM DRIFT
+# PRISM DRIFT · 2.0
 
 A procedural 3D endless-runner built with three.js. Pilot a custom-built ship through a neon asteroid corridor, collect shifting crystals, and survive an escalating obstacle field.
 
@@ -29,7 +29,13 @@ Run static checks with `npm run lint`.
 
 ## How to play
 
-Choose **Start run**, then steer through the corridor. Collect teal crystals to increase score and avoid asteroids and laser barriers. Three collisions end the run. The world accelerates and the spawn interval tightens as survival time increases. Pause freezes gameplay simulation while the renderer continues drawing the scene.
+Choose **Tour** for five sectors (4,600 m) or **Endless** for repeating sectors. Casual, Arcade and Expert change the pace. Each mode and difficulty has its own local record. Press Launch. The first three gems come straight down the center.
+
+Earn one point per five meters. Gems award 100 points times your chain, up to ×5. Collect again within four seconds to keep it alive. The central arc counts down. Every fifth gem grants one non-stacking shield. Unshielded damage breaks your chain. Dodge beams vertically and steer around rock formations.
+
+Boost drains the battery. Release Space to recharge. An empty battery needs 25% before boost resumes. Gems restore 10% and each sector refills the battery. In Hangar, pick Vector for balance, Swift for agility or Atlas for longer boost and easier collection. Paint changes the live ship preview. Settings control sound, shadows, camera response, shake, field of view and resolution.
+
+Run `npm test` with Node 22+ to check swept pickups, beam collisions, combos, energy and mode transitions. The rules live in `src/systems/Run.js`, sector and ship tuning in `src/utils/Config.js`, and the moving octagonal gates in `src/scene/Track.js`.
 
 ## Screenshots and GIFs
 
@@ -77,9 +83,9 @@ graph TD
 ```mermaid
 flowchart TD
   A[requestAnimationFrame] --> B[Measure delta time]
-  B --> C[Update tweens and particles]
+  B --> C[Check game state]
   C --> D{Playing?}
-  D -->|Yes| E[Input and physics]
+  D -->|Yes| E[Effects, input and physics]
   E --> F[Spawn entities]
   F --> G[Collision events]
   G --> H[Update HUD and camera]
@@ -143,7 +149,7 @@ flowchart LR
 | 7 | OpenGL technique | `core/Renderer.js`, `README.md` | three.js `WebGLRenderer` submits buffers, shaders, uniforms, and draw calls to the browser's WebGL implementation, which maps onto the platform graphics driver/OpenGL-family pipeline. |
 | 9 | 3D transforms and arbitrary-axis rotation | `entities/Asteroid.js`, `entities/Player.js` | Asteroids rotate around normalized arbitrary axes; the ship banks during strafing. |
 | 10 | 3D sections / clipping | `core/Renderer.js`, `scene/SceneBuilder.js`, `entities/Barrier.js` | Perspective frustum clips geometry; the camera far plane and renderer frustum culling remove off-screen work. Barrier shader uses depth-tested transparent surfaces. |
-| 11 | Buttons | `ui/Menu.js`, `ui/GameOver.js` | Start, settings, credits, save, restart, and menu buttons have hover states. |
+| 11 | Buttons | `ui/Menu.js`, `ui/GameOver.js` | Launch, hangar, guide, resume, restart, and menu buttons have hover states. |
 | 12 | Geometry, surfaces, lighting | `entities/Player.js`, `entities/Asteroid.js`, `scene/Lights.js` | Indexed custom `BufferGeometry`, computed vertex normals, procedural icosahedral surfaces, and mixed lights. |
 | 13 | Shadows | `scene/Lights.js`, `core/Renderer.js`, `entities/Player.js`, `entities/Asteroid.js` | Tuned directional shadow camera, shadow map, caster flags, receiving corridor, and PCF soft filtering. |
 | 14 | Hidden surfaces and color models | `core/Renderer.js`, `graphics/ColorUtils.js`, `entities/Crystal.js`, `ui/HUD.js` | WebGL depth buffer performs hidden-surface removal; HSL crystal colors and HSV conversion utility drive color feedback. |
@@ -154,7 +160,7 @@ flowchart LR
 - **Input:** `InputSystem` maps keyboard events to a small immutable-style state snapshot. Input is disabled outside active play.
 - **Physics:** `PhysicsSystem` advances elapsed time and scales forward speed and spawn frequency. Player movement is clamped to corridor bounds.
 - **Spawner:** `SpawnerSystem` creates crystals, irregular asteroids, and barriers ahead of the ship. Expired objects release their geometry and cloned materials.
-- **Collision:** `CollisionSystem` uses bounding spheres and a hit cooldown. Collectibles add score; hazards reduce health.
+- **Collision:** `CollisionSystem` uses swept depth checks, sphere distances, box-shaped laser bounds and a hit cooldown. Collectibles add score; hazards reduce health.
 - **Audio:** `AudioSystem` synthesizes a low thruster tone and short collect/hit effects through WebAudio. Audio starts after the first user gesture.
 
 ## Graphics techniques used

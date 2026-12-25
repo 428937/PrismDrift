@@ -29,12 +29,18 @@ export class Environment {
       floor.position.y = -7;
       floor.receiveShadow = true;
       group.add(floor);
+      const grid = new THREE.GridHelper(90, 18, 0x276594, 0x21406a);
+      grid.scale.x = CONFIG.world.corridorWidth / 90;
+      grid.position.y = -6.99;
+      grid.material.transparent = true;
+      grid.material.opacity = 0.43;
+      group.add(grid);
       for (let side of [-1, 1]) {
         const rail = new THREE.Mesh(
           new THREE.BoxGeometry(0.18, 0.18, CONFIG.world.segmentLength),
           new THREE.MeshBasicMaterial({ color: 0x2d8da9 })
         );
-        rail.position.set(side * CONFIG.world.corridorWidth / 2, -4.5, -CONFIG.world.segmentLength / 2);
+        rail.position.set(side * CONFIG.world.corridorWidth / 2, -4.5, 0);
         group.add(rail);
       }
       this.scene.add(group);
@@ -59,7 +65,7 @@ export class Environment {
     const distance = speed * delta;
     for (const segment of this.segments) {
       segment.position.z += distance;
-      if (segment.position.z > CONFIG.world.segmentLength) {
+      if (segment.position.z > CONFIG.world.segmentLength / 2 + 20) {
         segment.position.z -= CONFIG.world.segmentLength * CONFIG.world.segmentCount;
       }
     }

@@ -1,78 +1,60 @@
+import { ships, pace } from '../utils/Config.js';
+
 export class Menu {
   constructor(container, handlers, settings) {
-    this.container = container;
-    this.handlers = handlers;
-    this.settings = settings;
     this.element = document.createElement('section');
     this.element.className = 'screen-panel';
-    this.renderMain();
     container.append(this.element);
+    this.settings = settings;
+    this.handlers = handlers;
+    this.render();
   }
 
-  renderMain() {
-    this.element.innerHTML = `
-      <div class="eyebrow">A PROCEDURAL ARCADE EXPERIENCE</div>
-      <h1>PRISM <span>DRIFT</span></h1>
-      <p class="lead">Find the light. Dodge the void.</p>
-      <div class="menu-actions">
-        <button class="primary" data-action="start">Start run</button>
-        <button data-action="settings">Settings</button>
-        <button data-action="credits">Credits</button>
-      </div>
-      <div class="menu-foot">A / D OR ARROWS TO STRAFE · SPACE TO BOOST</div>`;
-    this.bind();
+  render(page = 'home') {
+    const s = this.settings;
+    const select = (label, key, values) => `<label>${label}<select data-key="${key}">${values.map(v =>
+      `<option ${v === s[key] ? 'selected' : ''}>${v}</option>`).join('')}</select></label>`;
+    const control = (label, key, min, max, step = 1) => `<label>${label}${min === undefined
+      ? `<input data-key="${key}" type="checkbox" ${s[key] ? 'checked' : ''}>`
+      : `<input data-key="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${s[key]}">`}</label>`;
+    const pages = {
+      home: `<div class="eyebrow">ORBITAL RACING &nbsp; / &nbsp; 01 — 05</div>
+        <h1>PRISM<br><span>DRIFT</span></h1>
+        ${select('Flight mode','mode',['Tour','Endless'])}
+        ${select('Difficulty','difficulty',Object.keys(pace))}
+        <p>${s.mode === 'Tour' ? 'Clear five sectors on three lives.' : 'Fly until your hull gives out.'} Best · ${localStorage.getItem('prism-best-' + s.mode + '-' + s.difficulty) || 0}</p>
+        <button class="primary" data-go="start">Launch &nbsp; ↗</button>
+        <nav><button data-go="hangar">Hangar</button><button data-go="settings">Settings</button><button data-go="guide">Guide</button></nav>`,
+      hangar: `<h2>Hangar</h2>${select('Frame','ship',Object.keys(ships))}
+        <p>${{ Vector: 'Balanced handling and boost.', Swift: 'Quick turns, higher fuel use.', Atlas: 'Wide pickup range, slower turns and longer boost.' }[s.ship]}</p>
+        <label>Hull & engine<input type="color" data-key="paint" value="${s.paint}"></label>`,
+      settings: `<h2>Settings</h2>${select('Graphics','quality',['Low','High'])}
+        ${control('Shadows','shadows')}${control('Sound','audio')}${control('Volume','volume',0,100)}
+        ${control('Camera shake','shake')}${control('Follow speed','sensitivity',0.5,2,0.1)}
+        ${control('Field of view','fov',60,85)}`,
+      guide: `<h2>Flight guide</h2><p>WASD or arrows to steer. Hold Space for boost. Release to recharge. P or Esc pauses.</p>
+        <p>Fly above or below red lasers. Chain gems within four seconds for up to ×5. Every fifth gem arms one shield.</p>
+        <p>PRISM DRIFT · Made with Three.js, GLSL and Web Audio.</p>`,
+      pause: '<h2>Paused</h2><button class="primary" data-go="resume">Resume</button><button data-go="exit">End run</button>'
+    };
+    this.element.innerHTML = pages[page] + (['home','pause'].includes(page) ? '' : '<button data-go="home">Back</button>');
+    this.element.onclick = e => {
+      const go = e.target.dataset.go;
+      if (go) this.handlers[go] ? this.handlers[go]() : this.render(go);
+    };
+    this.element.oninput = ({target}) => {
+      s[target.dataset.key] = target.type === 'checkbox' ? target.checked :
+        target.type === 'range' ? Number(target.value) : target.value;
+      localStorage.setItem('prism-drift-settings', JSON.stringify(s));
+      this.handlers.settings(s);
+      if (target.tagName === 'SELECT') this.render(page);
+    };
   }
 
-  renderSettings() {
-    this.element.innerHTML = `
-      <div class="eyebrow">SYSTEM CONFIGURATION</div><h2>Settings</h2>
-      <label>Graphics quality <select data-setting="quality"><option>Low</option><option>High</option></select></label>
-      <label>Shadows <input type="checkbox" data-setting="shadows"></label>
-      <label>Audio <input type="checkbox" data-setting="audio"></label>
-      <label>Camera sensitivity <input type="range" min="0.5" max="2" step="0.1" data-setting="sensitivity"></label>
-      <div class="menu-actions"><button class="primary" data-action="save-settings">Save settings</button><button data-action="back">Back</button></div>`;
-    this.element.querySelector('[data-setting="quality"]').value = this.settings.quality;
-    this.element.querySelector('[data-setting="shadows"]').checked = this.settings.shadows;
-    this.element.querySelector('[data-setting="audio"]').checked = this.settings.audio;
-    this.element.querySelector('[data-setting="sensitivity"]').value = this.settings.sensitivity;
-    this.bind();
-  }
-
-  renderCredits() {
-    this.element.innerHTML = `<div class="eyebrow">BUILT FROM THE VOID</div><h2>Credits</h2><p class="lead">PRISM DRIFT is a procedural graphics course project built with three.js.</p><p>Geometry, shaders, textures, sound and motion are generated at runtime.</p><div class="menu-actions"><button data-action="back">Back</button></div>`;
-    this.bind();
-  }
-
-  bind() {
-    this.element.querySelectorAll('[data-action]').forEach(button => {
-      button.addEventListener('click', () => this.handle(button.dataset.action));
-    });
-  }
-
-  handle(action) {
-    if (action === 'start') this.handlers.start();
-    if (action === 'settings') this.renderSettings();
-    if (action === 'credits') this.renderCredits();
-    if (action === 'back') this.renderMain();
-    if (action === 'save-settings') {
-      const read = key => this.element.querySelector(`[data-setting="${key}"]`);
-      this.settings = {
-        quality: read('quality').value,
-        shadows: read('shadows').checked,
-        audio: read('audio').checked,
-        sensitivity: Number(read('sensitivity').value)
-      };
-      localStorage.setItem('prism-drift-settings', JSON.stringify(this.settings));
-      this.handlers.settings(this.settings);
-      this.renderMain();
-    }
-  }
-
-  show(visible) {
+  show(visible, page) {
+    if (visible) this.render(page);
     this.element.classList.toggle('hidden', !visible);
   }
 
-  dispose() {
-    this.element.remove();
-  }
+  dispose() { this.element.remove(); }
 }
