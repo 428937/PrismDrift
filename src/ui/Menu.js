@@ -40,7 +40,9 @@ export class Menu {
     this.element.innerHTML = pages[page] + (['home','pause'].includes(page) ? '' : '<button data-go="home">Back</button>');
     this.element.onclick = e => {
       const go = e.target.dataset.go;
-      if (go) this.handlers[go] ? this.handlers[go]() : this.render(go);
+      if (!go) return;
+      if (['start', 'resume', 'exit'].includes(go)) this.handlers[go]();
+      else this.render(go);
     };
     this.element.oninput = ({target}) => {
       s[target.dataset.key] = target.type === 'checkbox' ? target.checked :
